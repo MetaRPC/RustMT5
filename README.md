@@ -7,7 +7,7 @@
 
 📄 **Full documentation**: [https://metarpc.github.io/RustMT5/](https://metarpc.github.io/RustMT5/)
 
-**Test a connected demo terminal.** [Read the account summary with Rust over REST](https://mrpc.pro/sdks/rust?lang=en&utm_source=github&utm_medium=referral&utm_campaign=sdk_quickstarts&utm_content=rustmt5_en&platform=mt5#request). Select **MT5** and use your existing terminal ID and API key on the server. [Compare broker server latency](https://mrpc.pro/broker-ping?lang=en&utm_source=github&utm_medium=referral&utm_campaign=sdk_quickstarts&utm_content=rustmt5_en) from Germany and Singapore.
+**Test a connected demo terminal.** [Read the account summary with Rust over REST](https://mrpc.pro/sdks/rust?lang=en&utm_source=github&utm_medium=referral&utm_campaign=sdk_quickstarts&utm_content=rustmt5_en&platform=mt5#request). [Preview the Rust REST request](https://livecodes.io/?mode=result&config=https://raw.githubusercontent.com/MetaRPC/MetaRPC/0243b5b48ba2d9336d17efe451fc492f5b6d1d2a/request-lab/livecodes.json&htmlAttrs=data-lab%3D%22mt5--rust%22) without credentials, or run it on your server with your API key and MT5 terminal ID. [Compare broker server latency](https://mrpc.pro/broker-ping?lang=en&utm_source=github&utm_medium=referral&utm_campaign=sdk_quickstarts&utm_content=rustmt5_en) from Germany and Singapore.
 
 In VS Code, use the [read-only Rust snippet](https://github.com/MetaRPC/MetaRPC/tree/main/editor) `mrpc-mt5` to check a connected demo terminal. It prints only the HTTP status.
 
@@ -122,7 +122,7 @@ cargo run --example strategies_demo
 
 Connecting to MetaRPC production (`mt5.mrpc.pro:443`) requires an API key:
 
-1. **Sign up** — free at [https://mrpc.pro/signup](https://mrpc.pro/signup).
+1. **Sign up** — free at [https://mrpc.pro/signup](https://mrpc.pro/signup?lang=en&utm_source=github&utm_medium=referral&utm_campaign=sdk_readme_signup&utm_content=rustmt5_en).
 2. **Generate a key** — in the portal at [https://mrpc.pro/my](https://mrpc.pro/my), under **API Keys**.
 3. **Provide it** — the SDK reads the `MRPC_API_KEY` environment variable (falling back to `TRIAL`) and sends it as the `apikey` metadata header on every call.
 
