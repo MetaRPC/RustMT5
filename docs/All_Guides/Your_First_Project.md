@@ -8,7 +8,7 @@
 
 To reach MetaRPC (`mt5.mrpc.pro:443`):
 
-1. Register free at [https://mrpc.pro/signup](https://mrpc.pro/signup).
+1. Register free at [https://mrpc.pro/signup](https://mrpc.pro/signup?lang=en&utm_source=github&utm_medium=referral&utm_campaign=sdk_docs_signup&utm_content=rustmt5_en).
 2. Generate a token in the portal at [https://mrpc.pro/my](https://mrpc.pro/my).
 3. Store the key as `MRPC_API_KEY` in your environment.
 
