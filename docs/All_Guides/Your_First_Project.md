@@ -1,6 +1,6 @@
 # Your First Project in 10 Minutes
 
-> Hands-on quick start — a working MetaTrader 5 bot in Rust, from empty folder to a live balance print and a demo trade.
+> Read an MT5 demo account balance and equity with Rust. This example sends no orders.
 
 ---
 
@@ -10,7 +10,7 @@ To reach MetaRPC (`mt5.mrpc.pro:443`):
 
 1. Register free at [https://mrpc.pro/signup](https://mrpc.pro/signup).
 2. Generate a token in the portal at [https://mrpc.pro/my](https://mrpc.pro/my).
-3. Expose it to your program: `export MRPC_API_KEY=your_token` (the SDK reads `MRPC_API_KEY`, falling back to `"TRIAL"`).
+3. Store the key as `MRPC_API_KEY` in your environment.
 
 You also need an MT5 **demo account** (login, password, server name) — see [MT5 for Beginners](MT5_For_Beginners.md).
 
@@ -21,47 +21,53 @@ You also need an MT5 **demo account** (login, password, server name) — see [MT
 ```bash
 cargo new my_rustmt5_bot
 cd my_rustmt5_bot
-cargo add metarpc-mt5
+cargo add metarpc-mt5 --git https://github.com/MetaRPC/RustMT5.git
 cargo add tokio --features full
 ```
 
 ---
 
-## Step 2 — Write `src/main.rs`
+Run `cargo check` to verify the dependency. Commit `Cargo.lock` with your application to use the same SDK revision on the next build. To check response fields first, try the [offline example](GETTING_STARTED.md#check-your-installation-without-credentials).
+
+## Step 2 — Read the account in `src/main.rs`
+
+Use a dedicated demo account. Set `MT5_LOGIN`, `MT5_PASSWORD`, `MT5_SERVER` and `MRPC_API_KEY` in your environment. Keep secrets out of source control.
+
+**Terminal usage** — Connecting can incur fees. In this Rust SDK, `disconnect(false)` drops the local connection and clears the session ID. Check the hosted terminal in [your panel](https://mrpc.pro/my) and stop it there when finished.
 
 ```rust
 use metarpc_mt5::{MT5Account, MT5Service, MT5Sugar};
+use std::env;
+
+fn required(name: &str) -> Result<String, String> {
+    env::var(name)
+        .ok()
+        .filter(|value| !value.trim().is_empty())
+        .ok_or_else(|| format!("Set {name} before connecting"))
+}
 
 #[tokio::main]
 async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // 1) construct: user, password, grpc_server (None → mt5.mrpc.pro:443)
-    let account = MT5Account::new(12_345_678, "your-mt5-password", None);
+    let login: u64 = required("MT5_LOGIN")?.parse()?;
+    if login == 0 {
+        return Err("MT5_LOGIN must be positive".into());
+    }
+    let password = required("MT5_PASSWORD")?;
+    let server = required("MT5_SERVER")?;
+    required("MRPC_API_KEY")?;
 
-    // 2) wrap in the high-level API, with a default symbol
+    let account = MT5Account::new(login, password, None);
     let mut sugar = MT5Sugar::new(MT5Service::new(account)).with_default_symbol("EURUSD");
+    sugar.connect_by_server_name(&server, 30).await?;
+    let snapshot = sugar.get_account_info().await;
+    sugar.disconnect(false).await?;
 
-    // 3) connect by broker cluster name (timeout seconds)
-    sugar.connect_by_server_name("MetaQuotes-Demo", 30).await?;
-
-    // 4) read the account
-    let info = sugar.get_account_info().await?;
+    let info = snapshot?;
     println!("#{}  balance {:.2} {}  equity {:.2}",
         info.login, info.balance, info.currency, info.equity);
-
-    // 5) a quote
-    println!("EURUSD bid/ask {:.5}/{:.5}", sugar.bid(None).await?, sugar.ask(None).await?);
-
-    // 6) (optional, DEMO ONLY) a tiny risk-sized trade with a 20/40 pip bracket
-    // let lots = sugar.calculate_position_size("EURUSD", 1.0, 20.0).await?;
-    // let ticket = sugar.buy_market_with_pips(None, lots, Some(20.0), Some(40.0), "first", 1001).await?;
-    // println!("opened #{ticket}");
-
-    sugar.disconnect(false).await?;
     Ok(())
 }
 ```
-
-> Replace the login/password/server with your demo credentials. Keep the trade block commented until you're on a demo account you're happy to trade.
 
 ---
 
@@ -75,7 +81,6 @@ Expected output (values vary):
 
 ```text
 #12345678  balance 10000.00 USD  equity 10000.00
-EURUSD bid/ask 1.08512/1.08531
 ```
 
 If you see a connection error, re-check the server name, credentials and `MRPC_API_KEY`.

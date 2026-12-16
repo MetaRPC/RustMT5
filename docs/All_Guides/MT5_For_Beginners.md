@@ -184,7 +184,7 @@ The MetaQuotes demo server is fine for practice. For live trading later you may 
 
 ```bash
 # add the SDK to a project
-cargo add metarpc-mt5
+cargo add metarpc-mt5 --git https://github.com/MetaRPC/RustMT5.git
 cargo add tokio --features full
 
 # build / run / test

@@ -39,7 +39,7 @@ Each layer wraps the one below; ready [Strategies](https://metarpc.github.io/Rus
 ```toml
 # Cargo.toml
 [dependencies]
-metarpc-mt5 = "*"
+metarpc-mt5 = { git = "https://github.com/MetaRPC/RustMT5.git" }
 tokio = { version = "1", features = ["full"] }
 tokio-stream = "0.1"   # only if you consume streams
 ```
@@ -47,7 +47,7 @@ tokio-stream = "0.1"   # only if you consume streams
 or:
 
 ```bash
-cargo add metarpc-mt5
+cargo add metarpc-mt5 --git https://github.com/MetaRPC/RustMT5.git
 cargo add tokio --features full
 ```
 
@@ -55,23 +55,30 @@ cargo add tokio --features full
 
 ---
 
-## 🚀 Minimal example
+### Check your installation without credentials
+
+Paste this into `src/main.rs` and run `cargo run`. The two sample positions are in memory. No terminal opens and no trade is sent.
 
 ```rust
-use metarpc_mt5::{MT5Account, MT5Service, MT5Sugar};
+use metarpc_mt5::proto::mt5_term_api::{OpenedOrdersData, PositionInfo};
 
-#[tokio::main]
-async fn main() -> Result<(), Box<dyn std::error::Error>> {
-    // user, password, grpc_server (None -> mt5.mrpc.pro:443); API key read from MRPC_API_KEY
-    let account = MT5Account::new(12_345_678, "password", None);
-    let mut sugar = MT5Sugar::new(MT5Service::new(account)).with_default_symbol("EURUSD");
-
-    sugar.connect_by_server_name("MetaQuotes-Demo", 30).await?;
-    println!("balance {:.2}, bid {:.5}", sugar.balance().await?, sugar.bid(None).await?);
-    sugar.disconnect(false).await?;
-    Ok(())
+fn main() {
+    let reply = OpenedOrdersData {
+        opened_orders: vec![],
+        position_infos: vec![PositionInfo::default(), PositionInfo::default()],
+    };
+    println!("Pending orders: {}", reply.opened_orders.len());
+    println!("Open positions: {}", reply.position_infos.len());
 }
 ```
+
+The output shows zero pending orders and two open positions. Counting only `opened_orders` would miss both positions. [Compare MT4 and MT5 replies in 16 languages](https://github.com/MetaRPC/MetaRPC/tree/main/migration).
+
+For a read-only demo balance, follow the [first project](docs/All_Guides/Your_First_Project.md).
+
+Use a dedicated demo account. Set `MT5_LOGIN`, `MT5_PASSWORD`, `MT5_SERVER` and `MRPC_API_KEY` in your environment. Keep secrets out of source control.
+
+**Terminal usage** — Connecting can incur fees. In this Rust SDK, `disconnect(false)` drops the local connection and clears the session ID. Check the hosted terminal in [your panel](https://mrpc.pro/my) and stop it there when finished.
 
 ---
 
