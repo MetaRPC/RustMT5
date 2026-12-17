@@ -84,6 +84,8 @@ Use a dedicated demo account. Set `MT5_LOGIN`, `MT5_PASSWORD`, `MT5_SERVER` and 
 
 ## 🏃 Running the examples
 
+**Why can the balance move by $1,061.40 when trades account for $11.40?** [`get_profit`](src/mt5/sugar.rs) sums the `profit` fields of closed positions returned by `get_deals`. To reconcile a balance change, check the deposit and credit rows separately and verify how the broker reports charges. [Filter the four example rows in 16 languages](https://github.com/MetaRPC/MetaRPC/tree/main/history-sql/charts) · [Export MT5 history](https://mrpc.pro/tutorials/console/history?lang=en&utm_source=github&utm_medium=referral&utm_campaign=mt5_history_chart&utm_content=rust_mt5)
+
 Clone the repo and configure the connection. Settings come from `examples/0_common/settings.json` **and/or** environment variables — **environment variables override the file**:
 
 ```bash
